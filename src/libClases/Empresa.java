@@ -1,7 +1,7 @@
 package libClases;
 import java.util.Scanner;
 
-public class Empresa implements Cloneable, Proceso{
+public class Empresa implements Cloneable, Proceso, Facturable{
 	private Cliente[]listaClientes;
 	private int nClientes;
 	private int nMaxClientes=10; //si nClientes>nMaxClientes hago nMaxClientes*2
@@ -121,22 +121,22 @@ public class Empresa implements Cloneable, Proceso{
 			
 	        if(respuesta.equalsIgnoreCase("s")) {
 	        	String nombre=listaClientes[pos].getNombre();
-	        	for(int i=pos;i<nClientes;i++) {
+	        	for(int i=pos;i<nClientes-1;i++) {
 					listaClientes[i]=listaClientes[i+1];
 				}
 				nClientes--;
 				
 				if(nClientes<listaClientes.length/2) {
 					Cliente[]tmp=new Cliente[listaClientes.length/2];
-					for(int i=0; i<tmp.length;i++) {
+					for(int i=0; i<nClientes;i++) {
 						tmp[i]=listaClientes[i];
 					}
 					listaClientes=tmp;
 				}
 				
-				System.out.println("El cliente " +nombre+" con dni "+dni+" ha sido eliminado \n");
+				System.out.println("El cliente " +nombre+" con nif "+dni+" ha sido eliminado");
 	        } else {
-	        	System.out.println("El cliente con dni "+dni+" no se eliminao \n")
+	        	System.out.println("El cliente con nif "+dni+" no se elimina");
 	        }
 			
 		}
@@ -222,5 +222,155 @@ public class Empresa implements Cloneable, Proceso{
 			mostrar=mostrar+listaClientes[i]+"\n";
 		}
 		return mostrar;
+	}
+	
+	
+	public void totalMayorFacturaPorTipo() {
+		int contarContratosMovil=0;
+		int contarContratosTarifa=0;
+		int contarContratosInternet=0;
+		
+		float maximaFactura=0f;
+		float maximoFacturaMovil=0f;
+		float maximoContratosTarifa=0f;
+		float maximoContratosInternet=0f;
+		
+		int i=0;
+		
+		while (i<nClientes){
+			
+			if(listaClientes[i] instanceof ClienteInternetMovil) {
+				contarContratosInternet++;
+				maximoContratosInternet=maximoContratosInternet+listaClientes[i].factura();
+			} 
+			
+			else if(listaClientes[i] instanceof ClienteMovil) {
+				contarContratosMovil++;
+				maximoFacturaMovil=maximoFacturaMovil+listaClientes[i].factura();
+			} 
+			
+			else if(listaClientes[i] instanceof ClienteTarifaPlana) {
+				contarContratosTarifa++;
+				maximoContratosTarifa=maximoContratosTarifa+listaClientes[i].factura();
+
+			} 
+			
+			i++;
+		}
+		
+		String tipoMayor= "";
+		
+		if(maximoFacturaMovil>maximaFactura) {
+			tipoMayor="ClienteInternetMovil";
+			maximaFactura=maximoFacturaMovil;
+		}
+		
+		if(maximoContratosTarifa>maximaFactura) {
+			tipoMayor="ClienteTarifaPlana";
+			maximaFactura=maximoContratosTarifa;
+		}
+		
+		if(maximoContratosInternet>maximaFactura) {
+			tipoMayor="ClienteInternetMovil";
+			maximaFactura=maximoContratosInternet;
+		}
+		
+		System.out.println("El mayor total por tipi de contrato es el de "+tipoMayor+ " con un acumulado de "+ maximaFactura);
+		
+	}
+	
+	public void mostrarClientesRecomendados() {
+		float maxFacturaPlana=0f;
+		float maxFacturaMovil=0f;
+		
+		for (int i=0; i<nClientes; i++) {
+			if(listaClientes[i] instanceof ClienteMovil&& !(listaClientes[i] instanceof ClienteInternetMovil)) {
+				float facturaMovil=listaClientes[i].factura();
+				if(facturaMovil>maxFacturaMovil) {
+					maxFacturaMovil=facturaMovil;
+				}
+			}else if(listaClientes[i] instanceof ClienteTarifaPlana) {
+				float facturaPlana=listaClientes[i].factura();
+				if(facturaPlana>maxFacturaPlana) {
+					maxFacturaPlana=facturaPlana;
+				}
+			}
+		}
+		
+		for (int i=0; i<nClientes; i++) {
+			if(listaClientes[i] instanceof ClienteMovil&& !(listaClientes[i] instanceof ClienteInternetMovil)) {
+				if(listaClientes[i].factura()==maxFacturaMovil) {
+					listaClientes[i].ver();
+				}
+			}else if(listaClientes[i] instanceof ClienteTarifaPlana) {
+				if(listaClientes[i].factura()==maxFacturaPlana) {
+					listaClientes[i].ver();
+				}
+			}
+		}	
+	}
+	
+	public static void portarClientesTPUmbral(Empresa e1, Empresa e2, double umbral){
+		for (int i=0; i<e2.nClientes;i++) {
+			
+			Cliente clientee2=e2.listaClientes[i];
+			if(clientee2 instanceof ClienteTarifaPlana) {
+				if(clientee2.factura()<umbral) {
+					e1.alta(clientee2);
+					e2.baja(clientee2.getNIF());
+					i--;
+				}
+			}
+		}
+	}
+	
+	@Override
+    public boolean equals(Object o){
+		if(!(o instanceof Empresa)) return false;
+		Empresa e=(Empresa)o;
+		
+		if(this.nClientes!= e.nClientes) {
+			return false;
+		}
+		
+		boolean encontrado=false;
+
+		for(int i=0; i<nClientes;i++) {
+			for(int j=0; j<e.nClientes; j++) {
+				encontrado=true;
+				break;
+			}
+		}
+		
+		if(!encontrado) {
+			return true;
+		} 	
+	
+	return true;
+	}
+	
+	public void descontar(String nombreEmpresa, int año, float descuentoCentimos) {
+	    // Recorrer todos los clientes
+	    for(int i = 0; i < nClientes; i++) {
+	        // Verificar que sea ClienteMovil (o ClienteInternetMovil que hereda de él)
+	        if(listaClientes[i] instanceof ClienteMovil) {
+	            ClienteMovil cm = (ClienteMovil)listaClientes[i];
+	            
+	            // Verificar que se haya dado de alta en el año especificado
+	            if(cm.getFechaAlta().getAnio() == año) {
+	                // Aplicar descuento: restar céntimos al precio por minuto
+	                float precioActual = cm.getPrecioMinuto();
+	                float descuentoEuros = descuentoCentimos * 0.01f;  // Convertir céntimos a euros
+	                float precioNuevo = precioActual - descuentoEuros;
+	                
+	                // Asegurar que el precio no sea negativo
+	                if(precioNuevo < 0) {
+	                    precioNuevo = 0;
+	                }
+	                
+	                cm.setPrecioMinutos(precioNuevo);
+	            }
+	        }
+	    }
 	}
 }

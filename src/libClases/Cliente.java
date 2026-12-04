@@ -1,6 +1,6 @@
 package libClases;
 
-public class Cliente implements Cloneable, Proceso {
+public class Cliente implements Cloneable, Proceso, Facturable {
 	 private final String nif;       //dni del cliente (letra incluida) (NO puede cambiar)   
 	  private final int codCliente;   //codigo único (y fijo) generado por la aplicación 
 	  private String nombre;          //nombre completo del cliente (SI se puede modificar) 
