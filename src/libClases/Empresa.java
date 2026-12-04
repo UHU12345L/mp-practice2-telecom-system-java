@@ -121,22 +121,22 @@ public class Empresa implements Cloneable, Proceso{
 			
 	        if(respuesta.equalsIgnoreCase("s")) {
 	        	String nombre=listaClientes[pos].getNombre();
-	        	for(int i=pos;i<nClientes;i++) {
+	        	for(int i=pos;i<nClientes-1;i++) {
 					listaClientes[i]=listaClientes[i+1];
 				}
 				nClientes--;
 				
 				if(nClientes<listaClientes.length/2) {
 					Cliente[]tmp=new Cliente[listaClientes.length/2];
-					for(int i=0; i<tmp.length;i++) {
+					for(int i=0; i<nClientes;i++) {
 						tmp[i]=listaClientes[i];
 					}
 					listaClientes=tmp;
 				}
 				
-				System.out.println("El cliente " +nombre+" con dni "+dni+" ha sido eliminado \n");
+				System.out.println("El cliente " +nombre+" con nif "+dni+" ha sido eliminado");
 	        } else {
-	        	System.out.println("El cliente con dni "+dni+" no se eliminao \n")
+	        	System.out.println("El cliente con nif "+dni+" no se elimina");
 	        }
 			
 		}
